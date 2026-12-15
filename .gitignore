@@ -8,3 +8,7 @@ node_modules/
 __pycache__/
 _site/
 blender/renders/
+production/model.gz
+production/refined.blend
+production/frames41/
+production/*.mp4
