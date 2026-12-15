@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.blend binary
+*.gz binary
+*.jpg binary
+*.png binary
+*.mp4 binary
+index.html linguist-generated=true
+src/three.min.js linguist-vendored=true

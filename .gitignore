@@ -1,0 +1,10 @@
+*.blend[0-9]*
+*.tmp
+*.log
+.env*
+.DS_Store
+Thumbs.db
+node_modules/
+__pycache__/
+_site/
+blender/renders/

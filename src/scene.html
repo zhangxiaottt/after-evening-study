@@ -1,0 +1,416 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>晚自习以后 · 培优部 2024 届</title>
+<style>
+*{box-sizing:border-box;user-select:none}
+body{margin:0;background:#0a1220;color:#fff9ea;overflow:hidden;font:14px "Microsoft YaHei",sans-serif}
+canvas{display:block;cursor:grab;touch-action:none}canvas:active{cursor:grabbing}
+body:after{content:'';position:absolute;inset:0;background:linear-gradient(#08101e66,transparent 19%,transparent 75%,#060d1a8f);pointer-events:none}
+header,footer,#act,.pad,#load,aside{position:fixed;z-index:3}header{left:30px;top:24px;pointer-events:none;text-shadow:0 1px 8px #000}
+h1{font:600 29px "STKaiti","KaiTi",serif;letter-spacing:4px;margin:0 0 7px}small{font-size:12px;letter-spacing:2px}
+button,a,nav{font:inherit;border:none;border-radius:30px;white-space:nowrap;color:inherit;text-decoration:none}
+button,a{cursor:pointer;padding:12px 19px;background:transparent}button:hover,a:hover{background:#ffffff29}button:focus-visible,a:focus-visible{outline:2px solid #fcbd62}
+button.active,#act{color:#332815;background:#ffedc8}
+nav,.pad button,aside{background:#162520cb;border:1px solid #ece5d939;backdrop-filter:blur(12px);box-shadow:0 3px 20px #14161427}
+footer{bottom:24px;left:50%;transform:translateX(-50%);text-align:center}nav{display:flex;gap:2px;padding:5px}
+#hint{font-size:13px;letter-spacing:1px;margin:0 0 15px;text-shadow:0 1px 7px #111;white-space:nowrap}
+#act{right:28px;top:28px;box-shadow:0 2px 20px #23190645}#act:hover{background:#fff8e9}
+#load{inset:49% 0 auto;text-align:center}
+.pad{display:none;bottom:126px;left:15px;grid-template-columns:repeat(3,41px);gap:3px;touch-action:none}
+.pad button{width:41px;height:41px;padding:0;font-size:18px}.pad button:first-child{grid-column:2}.pad button:nth-child(2){grid-column:1}
+aside{right:28px;top:28px;display:flex;align-items:center;border-radius:28px;padding:4px;background:#0b1623a6}
+#act:not([hidden])~aside{top:82px}
+aside button,aside a{display:grid;place-items:center;font-size:13px;height:34px;min-width:34px;padding:0 10px}
+svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+@media(pointer:coarse){body.walk .pad{display:grid}}
+@media(max-width:720px){
+header{top:17px;left:17px}h1{font-size:24px}#act{top:16px;right:13px;font-size:12px;padding:11px}
+aside,#act:not([hidden])~aside{top:84px;right:12px;padding:2px}
+aside button,aside a{font-size:12px;min-width:28px;padding:0 1.6vw}
+nav{gap:0;justify-content:center;flex-wrap:wrap;max-width:96vw;width:max-content}
+nav button{font-size:12px;padding:11px 1.7vw}
+#hint{font-size:11px;letter-spacing:0;white-space:normal}footer{bottom:16px}
+}
+@media(max-width:510px){nav{width:88vw;max-width:338px}nav button{flex:1 0 24%}nav button:nth-child(n+5){flex-basis:32%}.pad{bottom:155px}}
+@media(max-height:480px){header{top:10px}footer{bottom:6px}#hint{margin-bottom:6px}.pad{bottom:90px}aside{top:10px}#act{top:9px}#act:not([hidden])~aside{top:56px}}
+.clean header,.clean footer,.clean #act,.clean .pad,.clean:after,.clean aside{display:none!important}
+</style><body>
+<header><h1>晚自习以后</h1><small id="where"></small></header>
+<button id="act" hidden></button>
+<footer>
+<div id="hint"></div>
+<nav aria-label="教学楼视点">
+<button data-spot="5">走廊起点</button><button data-spot="6">43 班</button><button data-spot="7">42 班</button><button data-spot="1">41 班</button><button data-spot="2">连廊</button><button data-spot="8">办公室外廊</button><button data-spot="9">教室内</button>
+</nav></footer>
+<div class="pad"><button>↑</button><button>←</button><button>↓</button><button>→</button></div>
+<aside aria-label="夜景和影像">
+<button data-spot="0">灯下</button><button data-spot="3">食堂</button><button data-spot="4">▷ 重走一遍</button><a id="album" href="./media/index.html">素材库</a>
+<button id="pause" title="暂停 / 继续 · 空格" aria-label="暂停或继续"><svg viewBox="0 0 24 24"><path d="M8 5V19 M16 5V19" stroke-width="3"/></svg></button>
+<button id="sun" title="切换亮度" aria-label="切换亮度"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button>
+<button id="eye" title="隐藏 / 显示界面 · H" aria-label="切换界面"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button></aside>
+<div id="load">正在走出教学楼…</div>
+<script>/* /*LICENSE*/ */ 
+/*THREE*/</script>
+<script>
+const assets=/*ASSETS*/,encoded="/*MODEL*/",T=THREE,$=s=>document.querySelector(s),V=(...a)=>new T.Vector3(...a);
+async function main(){
+const raw=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));
+const data=await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))).json()
+const renderer=new T.WebGLRenderer({antialias:false,powerPreference:'high-performance'}),c=renderer.domElement
+document.body.append(c)
+const scene=new T.Scene(),cam=new T.PerspectiveCamera(55,1,.045,140);cam.up.set(0,0,1)
+scene.background=new T.Color(.009,.024,.066)
+const textures={},loader=new T.TextureLoader()
+await Promise.all(Object.entries(assets).map(async ([key,url])=>{
+ const t=textures[key]=await loader.loadAsync(url);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8
+}))
+const sunCam=new T.PerspectiveCamera(129,1,.45,25);sunCam.position.set(-4.87,-7.27,5.16);sunCam.lookAt(-4.57,-7.18,0);sunCam.updateMatrixWorld()
+const shadow=new T.WebGLRenderTarget(2048,2048,{depthTexture:new T.DepthTexture(2048,2048)}),depthMat=new T.MeshDepthMaterial({side:T.DoubleSide})
+const matrix=new T.Matrix4().multiplyMatrices(sunCam.projectionMatrix,sunCam.matrixWorldInverse)
+const feet=data.people.map(()=>new T.Vector2());
+const shaderV=`attribute vec4 dye; varying vec3 w; varying vec4 col;varying vec2 tex;
+void main(){col=dye;tex=uv;vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}`
+const shaderF=`varying vec3 w;varying vec4 col;varying vec2 tex;
+uniform vec2 feet[21]; uniform sampler2D sh,paint;uniform mat4 vp;
+float visibility(){
+ vec4 a=vp*vec4(w,1.);vec3 q=a.xyz/a.w*.5+.5;
+ if(a.w<.45||any(greaterThan(abs(q.xy-.5),vec2(.497))))return 1.;
+ float v=0.;float z=q.z-max(.00046,min(.002,1.45*fwidth(q.z)));
+ for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++) v+=step(z,texture2D(sh,q.xy+vec2(float(i),float(j))*.00052).x);
+ return mix(1.,v/9.,1.-smoothstep(.41,.5,max(abs(q.x-.5),abs(q.y-.5))));
+}
+vec3 n,eye;
+vec3 lamp(vec3 p,vec3 C,float r){
+ vec3 d=p-w;float d2=dot(d,d);vec3 l=normalize(d);
+ float light=max(0.,dot(n,l));float spec=pow(max(0.,dot(normalize(l+eye),n)),24.)*.17;
+ return C*(light+spec+.075)/(r+d2);
+}
+void main(){
+ n=normalize(cross(dFdx(w),dFdy(w)));eye=normalize(cameraPosition-w);
+ vec3 base=col.rgb;
+ #ifdef PAINT
+ base*=texture2D(paint,tex).rgb;
+ #endif
+ float deck=(1.-smoothstep(.05,2.,w.y))*(1.-.82*smoothstep(4.,11.,length(w.xy-vec2(-4.87,-7.27))));
+ vec3 L=vec3(.016,.033,.058)*(.74+.32*n.z+.16*n.x);
+ L+=lamp(vec3(-4.87,-7.27,5.16),vec3(57.,57.,58.),3.)*(.064+.936*visibility())*deck;
+ L+=lamp(vec3(-5.88,-7.27,5.14),vec3(8.,10.,12.),4.)*deck;
+ L+=lamp(vec3(10.7,-20.,5.16),vec3(22.,23.,26.),3.);
+ L+=lamp(vec3(8.83,14.6,5.),vec3(12.,14.,19.),3.);
+ L+=lamp(vec3(-1.82,3.,2.),vec3(3.8,2.82,1.65),1.8);
+ L+=lamp(vec3(10.3,-9.,2.),vec3(4.,3.,1.8),1.2);
+ if(w.y>15.){
+  float dx=clamp(w.x,-1.,6.9);
+  L+=lamp(vec3(dx,25.9,3.91),vec3(2.2,.043,.012),1.2);
+  L+=lamp(vec3(dx,27.6,2.92),vec3(5.6,3.8,2.25),1.65);
+  L+=lamp(vec3(dx,32.,3.21),vec3(6.8,4.7,3.),2.);
+  L+=lamp(vec3(dx,36.3,3.4),vec3(6.1,4.1,2.65),2.);
+ }
+ if(w.x< -15.4&&w.y> -9.3&&w.y<.2){
+  L+=lamp(vec3(clamp(w.x,-22.,-17.),clamp(w.y,-7.5,-1.4),2.91),vec3(4.,4.3,4.9),2.);
+ }
+ float h=floor(max(w.z-.04,0.)/3.61)*3.61;
+ vec3 white=vec3(.86,.94,1.);
+ if(abs(w.x)>8.){
+  float t=w.x<0.?6.5:2.5;float y=floor((w.y-t)/9.+.5)*9.+t;
+  L+=lamp(vec3(sign(w.x)*14.16,y,3.12+h),white*(h<1.?1.95:.73),1.2);
+ }
+ float xx=(w.x<1.9?-2.08:6.24);
+ if(w.y>-5.&&w.y<13.){
+ L+=lamp(vec3(xx,w.y>4.5?6.9:1.45,3.08+h),h<1.?vec3(1.8,1.51,1.02):white*.6,1.7);
+ L+=lamp(vec3(-6.4,1.25,3.02),vec3(2.,1.72,1.25),1.8);
+ }
+ #ifdef PAVE
+ for(int i=0;i<21;i++){vec2 q=w.xy-feet[i];L*=1.-.55*exp(-dot(q,q)*11.);}
+ L*=1.-.45*exp(-4.*abs(abs(w.x)-12.55));
+ #endif
+ float yard=1.-smoothstep(11.,20.,w.y);
+ L*=mix(vec3(1.),vec3(.16,.23,.32),smoothstep(1.35,4.7,w.z)*yard);
+ L*=1.-.27*yard*smoothstep(4.3,10.,distance(w.xy,vec2(-5.,-7.)));
+ float grainW=fract(sin(dot(floor(w.xy*88.+w.z*vec2(61.,47.)),vec2(12.9898,78.233)))*43758.5453);
+ L*=.95+.1*grainW;
+ L*=mix(.89,.57,smoothstep(-5.,.1,w.y)*yard);
+ if(w.x< -12.48&&w.y<.03&&w.y> -27.4&&w.z<3.57){
+   float dy=mod(w.y+26.4+2.4,4.8)-2.4;
+   vec3 tube=vec3(-14.665,w.y-dy,3.365);
+   L+=vec3(.062,.055,.047)+lamp(tube,vec3(1.61,1.39,1.17),2.6);
+   L+=lamp(tube+vec3(0.,sign(dy)*4.8,0.),vec3(1.1,.97,.8),2.6);
+  }
+ vec3 color=base*(L+col.a);
+ float fog=1.-exp(-.000215*dot(cameraPosition-w,cameraPosition-w));
+ gl_FragColor=vec4(mix(color,vec3(.008,.018,.035),fog),1.);
+}`
+const mats={},people=data.people.map(([x,y,a,size,v,phase,k])=>{
+ let root=new T.Group();root.rotation.z=a;root.scale.setScalar(size);scene.add(root)
+ return {root,x,y,a,size,v,phase,k,parts:{}}})
+const palette={}
+for(const [key,[rgb,e,t]] of Object.entries(data.materials)){let col=new T.Color('#'+rgb);palette[key]=[col.r,col.g,col.b,e*(t==='signled'?1.38:e<2?(t?.54:.15):e===7?.33:1.),t||'solid']}
+const door=new T.Group(),leaf=new T.Group()
+door.position.set(-16.491,-.928,.1)
+leaf.position.copy(door.position).multiplyScalar(-1)
+door.add(leaf);scene.add(door)
+for(const [name,pos,idx,keys,mi,uv,who] of data.meshes){
+ const groups={},pal=keys.map(k=>palette[k])
+ for(let i=0;i<mi.length;i++){const k=pal[mi[i]][4];(groups[k]??=[]).push(i)}
+ let parent=name==='41班门'?leaf:scene
+ if(who){
+  const [id,part,pivot]=who,p=people[id],knee=part.startsWith('膝')
+  parent=new T.Group();parent.position.set(...pivot);p.parts[part]=parent
+  if(knee){parent.position.z-=.852;p.parts['腿'+part.slice(1)].add(parent)}else p.root.add(parent)
+ }
+ for(const [key,list] of Object.entries(groups)){
+  const g=new T.BufferGeometry(),v=new Float32Array(list.length*9),d=new Float32Array(list.length*12),u=new Float32Array(list.length*6)
+  let j=0
+  for(const f of list){
+   const dye=pal[mi[f]]
+   for(let t=0;t<3;t++,j++){let i=idx[f*3+t]
+    for(let b=0;b<3;b++)v[3*j+b]=pos[i*3+b]
+    for(let b=0;b<4;b++)d[4*j+b]=dye[b]
+    if(uv){u[j*2]=uv[i*2];u[j*2+1]=uv[2*i+1]}
+   }
+  }
+  g.setAttribute('position',new T.BufferAttribute(v,3));g.setAttribute('dye',new T.BufferAttribute(d,4));g.setAttribute('uv',new T.BufferAttribute(u,2))
+  const m=mats[key]??=new T.ShaderMaterial({defines:key==='solid'?{}:key==='pave'?{PAINT:1,PAVE:1}:{PAINT:1},uniforms:{feet:{value:feet},sh:{value:shadow.depthTexture},vp:{value:matrix},paint:{value:textures[key]||null}},vertexShader:shaderV,fragmentShader:shaderF,side:T.DoubleSide})
+  const mesh=new T.Mesh(g,m);parent.add(mesh)
+ }
+}
+const rt=new T.WebGLRenderTarget(1,1,{type:renderer.extensions.has('EXT_color_buffer_float')?T.HalfFloatType:T.UnsignedByteType,depthTexture:new T.DepthTexture(1,1),generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter})
+rt.texture.generateMipmaps=true
+const screen=new T.Scene(),ortho=new T.OrthographicCamera(-1,1,1,-1,0,1)
+const post={im:{value:rt.texture},depth:{value:rt.depthTexture},scale:{value:new T.Vector2()},px:{value:new T.Vector2()},gain:{value:.56}}
+screen.add(new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({uniforms:post,vertexShader:`varying vec2 v;void main(){v=uv;gl_Position=vec4(position,1.);}`,
+fragmentShader:`varying vec2 v;uniform sampler2D im,depth;uniform vec2 px,scale;uniform float gain;
+vec3 point(vec2 q){float z=.045/(1.-texture2D(depth,q).r*(1.-.045/140.));return vec3((q-.5)/scale,-1.)*z;}
+void main(){
+ vec3 a=point(v),color=texture2D(im,v).rgb;
+ float grain=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.005837))));
+ vec3 n=normalize(cross(dFdx(a),dFdy(a)));
+ float ao=0.;
+ vec2 dir=vec2(cos(grain*6.283),sin(grain*6.283));
+ for(int i=0;i<14;i++){
+ float f=(float(i)+.5)/14.;vec3 delta=point(v+dir*scale*(.02+.51*f*f)/max(.3,-a.z))-a;
+ float len=length(delta)+.0001;
+ ao+=max(0.,dot(n,delta)/len-.085)*(1.-smoothstep(.06,.56,len));
+ dir=mat2(-.737,-.676,.676,-.737)*dir;
+ }
+ color*=clamp(1.-ao*.23,.29,1.);
+ vec3 glow=textureLod(im,v,3.).rgb*.34+textureLod(im,v,4.7).rgb*.43+textureLod(im,v,6.1).rgb*.23;
+ color+=max(glow-.105,vec3(0.))*.44;
+ color+=textureLod(im,v,6.).rgb*.034;
+ color*=gain*(1.-.89*dot(v-.5,v-.5));
+ color=max(color-.0016,vec3(.00075));color=color*(1.+color*.13)/(1.+color);
+ color=mix(vec3(dot(color,vec3(.21,.72,.07))),color,1.12);
+ gl_FragColor=vec4(color,1.);
+ #include <colorspace_fragment>
+ gl_FragColor.rgb+=(grain-.5)*.022;
+}` })))
+
+const clamp=T.MathUtils.clamp,pi=Math.PI
+const routes=[
+ [[-11.66,-14.2],[-7,-10.38],[-3.25,-7.99],[-.3,-6.1],[1,-3.1],[1.15,6],[2,12],[4.3,22]],
+ [[-3.4,-26],[-.05,-13],[1.16,-5.74],[2.3,-2],[2.4,8],[4.7,18],[5,24]],
+ [[-10.8,-12.91],[-10.5,-6.76],[-8.55,-4.53],[-6.2,-3.46],[-2.8,-3.46],[-.55,-1.52],[-.1,7],[-3,18],[-5,24]],
+ [[0,0],[0,2],[0,5],[0,10]],
+ [[-7,-24],[.25,-4],[1.1,2.62],[1.1,10],[3.5,16],[4.1,24]],
+ [[10,-23],[7,-5],[5.1,5.7],[5.7,15],[5.74,21],[2.54,27.5],[2.54,33.1]],
+ [[-13.9,-26],[-13.91,-16],[-13.93,-9.1],[-13.91,-3.3],[-14.62,-1.6]],
+ [[-2,-22],[-.3,4],[-1.03,12.1],[-2.3,21],[-4,25]],
+ [[9,-24],[9,-18],[8.21,-14],[6,-5],[6.4,8],[5,20]],
+ [[-6,-26],[-5.6,-22],[-5.14,-19],[-4.34,-13.3],[-3.16,-7],[-1.42,-5.2],[.16,-3],[.2,11],[4,24]]
+].map(row=>{
+ const pts=row.map(([x,y])=>V(x,y,0)),curve=new T.CatmullRomCurve3(pts)
+ curve.arcLengthDivisions=600
+ let origin=0,dist=1e6
+ curve.getSpacedPoints(600).forEach((p,i)=>{const d=p.distanceTo(pts[2]);if(d<dist){origin=i/600;dist=d}})
+ return {curve,origin,len:curve.getLength(),ref:pts[2]}
+})
+function walk(time){
+ people.forEach(({root,x,y,a,size,v,phase,k,parts},id)=>{
+  if(v){
+   const group=id<6?id>>1:Math.floor((id-1)/2),{curve,origin,len,ref}=routes[group]
+   const u=T.MathUtils.euclideanModulo(origin+time*v/len,1),p=curve.getPointAt(u),t=curve.getTangentAt(u)
+   const offset=group===0?-.73:group===2?-.92:group===6?-.8:.85
+   if((id<6?id%2:(id-1)%2)===1){
+    const lead=group===0?1.05:group===2?-.91:-.21;
+    p.x+=t.y*offset+t.x*lead;p.y-=t.x*offset-t.y*lead
+   }
+   root.position.copy(p);root.rotation.z=Math.atan2(-t.x,t.y)
+   root.visible=true
+  }else root.position.set(x,y,0)
+  feet[id].set(root.position.x,root.position.y);
+  const f=phase+time*(v?5.35*v/size:1.8),swing=Math.sin(f)*(v?.351:.037)
+  let foot=1
+  for(const s of [-1,1]){
+   const flex=v?Math.max(0,s*Math.cos(f)):0,knee=-.66*flex*flex,thigh=s*swing-knee*.61
+   parts['腿'+s].rotation.x=thigh
+   parts['膝'+s].rotation.x=knee
+   parts['臂'+s].rotation.x=-s*swing*.84
+   const ang=thigh+knee
+   foot=Math.min(foot,.852-.402*Math.cos(thigh)-.431*Math.cos(ang)+.05*Math.sin(ang)-.131*Math.abs(Math.sin(ang)))
+  }
+  parts.上身.rotation.z=.069*Math.sin(f)*(v?1:.48)
+  root.position.z=(root.position.x<-12.66?.105:root.position.x>-2.6&&root.position.x<8.5?.004+.303*T.MathUtils.smoothstep(root.position.y,25.55,26.7):.004)-foot*size
+ })
+}
+const buttons=[...document.querySelectorAll('[data-spot]')],keys={},spots=[
+ [-1,-14.38,1.58,.066,.052,51],[-13.763,-.676,1.649,-1.869,.014,66],
+ [2.18,.61,5.37,-2.73,-.434,60],[.13,15.45,1.61,.247,.092,44],null,
+ [-14.465,-18,1.66,.048,-.021,40],[-13.95,-21.12,1.649,-1.017,.065,65],
+ [-13.95,-12.12,1.649,-1.017,.065,65],[13.92,-13.7,1.64,.38,.035,63],
+ [-19.93,-8.348,1.635,-.044,.008,55]
+]
+const action=$('#act'),touch=matchMedia('(pointer:coarse)').matches
+let yaw,pitch,spot=5,time=0,paused=false,drag=null,br=0,dirty=true,open=false,angle=0,moved=false
+const fixed=()=>[2,8,9].includes(spot)
+function statusUI(){
+ const {x,y}=cam.position, hall=x<-12.55&&y<0,near=hall&&Math.abs(y+1.5)<3.29&&!fixed()&&spot!==4
+ action.hidden=!near&&spot!==9
+ action.textContent=spot===9?'返回 41 班门口':(open?'关上':'打开')+' 41 班的门'+(touch?'':'  ·  E')
+ const names={2:'连廊与办公楼背面',4:'培优部 · 2024 届',8:'办公室 · 外廊',9:'41 班 · 教室后排'}
+ $('#where').textContent=names[spot]||(hall?'教学楼 · '+(y< -18?43:y< -9?42:41)+' 班 · 走廊':y>12?'食堂门前':x>12.5?'办公室 · 外廊':'培优部 · 2024 届')
+ $('#hint').textContent=fixed()?'固定视点  ·  拖动环顾'+(touch?'':'  ·  Esc 返回走廊'):spot===4?'拖动画面可接手漫游':near?open?'选择「教室内」可从后排看讲台':'点击门扇或右上角按钮开门':touch?'左侧方向键走动  ·  拖动环顾':'WASD 或方向键走动  ·  拖动环顾  ·  滚轮变焦'
+ document.body.classList.toggle('walk',!fixed()&&spot!==4)
+ buttons.forEach(b=>b.classList.toggle('active',!moved&&Number(b.dataset.spot)===spot))
+}
+function resize(){
+ const ratio=Math.min(1.7,Math.max(1.32,devicePixelRatio),Math.sqrt(2620000/(innerWidth*innerHeight)))
+ renderer.setPixelRatio(ratio);renderer.setSize(innerWidth,innerHeight)
+ cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()
+ rt.setSize(c.width,c.height);post.px.value.set(1/c.width,1/c.height);dirty=true
+}
+// One glance from 41, a turn towards the boxes, then the original courtyard take.
+const introLength=7.35,walkEnd=10
+const ease=(t,a,b)=>T.MathUtils.smoothstep(t,a,b)
+const framing=(fov,span)=>Math.max(fov,Math.min(96,360/pi*Math.atan(span/cam.aspect)))
+function tourCamera(t,p){
+ if(t<0){
+  const s=t+introLength,pass=(a,b)=>ease(s,a,b)
+  const glance=pass(.38,2.32), turn=pass(3.36,5.86), out=pass(4.38,7.35)
+  const x=-14.28+.23*pass(.2,2.8)-.51*pass(3.15,4.52)+4.6*pass(4.37,8.35)
+  const y=-.64-2.17*pass(.08,3.02)+1.22*pass(3.5,5.99)-1.08*pass(5.92,7.83)
+  const sway=.012*Math.sin(9.55*s)*(.98-.85*pass(1.95,2.79)+.87*turn)
+  p.set(x,y,1.677+sway-.107*pass(5.88,6.36))
+  yaw=-2.257-.727*glance-.012*pass(1.5,3.4)-.67*pass(3.29,4.78)-.67*pass(4.76,5.95)+.188*pass(5.8,7.35)
+  pitch=.244-.168*glance-.623*pass(3.41,4.78)+.37*pass(4.94,6.13)-1.103*pass(6.12,7.35)+sway*.29
+  const open=framing(57,.44), far=framing(34,.187), exit=framing(62,.41)
+  cam.fov=open+(far-open)*pass(.64,2.65)+(exit-far)*pass(3.29,4.99)+(55+(cam.aspect<1?14:0)-exit)*out
+  return
+ }
+ const step=(a,b)=>ease(t,a,b)
+ p.set(-1.8+.87*step(0,9),-16.5+t*.68,1.56+.021*Math.sin(10*t))
+ pitch=-1.28+1.29*step(.64,2.2)-.1*step(6.8,8.1)+.15*step(8.1,10)+.007*Math.cos(5*t)
+ yaw=-.36+.57*step(2.25,4.48)-.78*step(6.1,8.08)+.61*step(8.2,10)
+ cam.fov=55+(cam.aspect<1?14:0)
+}
+
+function choose(i){
+ c.style.opacity='';spot=i;moved=false;drag=null
+ const [x,y,z,a,b,f]=spots[i]||spots[1]
+ cam.position.set(x,y,z);yaw=a;pitch=b;cam.fov=Math.min(98,Math.max(f,360/pi*Math.atan(.61/cam.aspect)))
+ if(i===9){open=true;angle=1;door.rotation.z=-1.61}
+ if(i===4){time=-introLength;pause(false)}
+ if(i===0||i===1)time=0; if(i===3)time=6.8
+ statusUI();dirty=true
+}
+function pause(v){paused=v;$('#pause path').setAttribute('d',v?'M6 4L19 12L6 20Z':'M8 5V19 M16 5V19');dirty=true}
+function stopTour(){
+ if(spot!==4)return
+ c.style.opacity='';spot=0;moved=true;statusUI();dirty=true
+}
+buttons.forEach(b=>b.onclick=()=>choose(Number(b.dataset.spot)))
+action.onclick=()=>{
+ if(spot===9)return choose(1)
+ if(!action.hidden){open=!open;statusUI();dirty=true}
+}
+$('#pause').onclick=()=>pause(!paused)
+$('#sun').onclick=()=>{br=(br+1)%3;post.gain.value=[.56,1.18,.34][br];dirty=true}
+$('#eye').onclick=()=>document.body.classList.toggle('clean')
+addEventListener('resize',resize)
+addEventListener('keydown',e=>{
+ if(e.repeat)return
+ keys[e.code]=true
+ if(e.code==='Space'){e.preventDefault();pause(!paused)}
+ if(e.code==='KeyH')$('#eye').click()
+ if(e.code==='KeyE'&&spot!==9)action.click()
+ if(e.code==='Escape')choose(spot===9?1:5)
+})
+addEventListener('keyup',e=>keys[e.code]=false)
+addEventListener('blur',()=>{for(let k in keys)keys[k]=false;drag=null})
+document.querySelectorAll('.pad button').forEach((el,i)=>{
+ const k=['KeyW','KeyA','KeyS','KeyD'][i]
+ el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);keys[k]=true}
+ el.onlostpointercapture=el.onpointercancel=el.onpointerup=()=>keys[k]=false
+})
+c.onpointerdown=e=>{if(!e.isPrimary)return;stopTour();c.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,yaw,pitch,e.pointerId]}
+c.onpointermove=e=>{
+ if(!drag||e.pointerId!==drag[4])return
+ yaw=drag[2]+(e.clientX-drag[0])*.0039
+ pitch=clamp(drag[3]-(e.clientY-drag[1])*.0039,-1.31,1.31);dirty=true
+}
+c.onpointerup=e=>{
+ if(!drag||drag[4]!==e.pointerId)return
+ if(Math.hypot(drag[0]-e.clientX,drag[1]-e.clientY)<6){
+  if(document.body.classList.contains('clean'))$('#eye').click()
+  else if(!action.hidden&&spot!==9){
+   const ray=new T.Raycaster()
+   ray.setFromCamera(new T.Vector2(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2),cam)
+   if(ray.intersectObject(door,true).length)action.click()
+  }
+ }
+ drag=null
+}
+c.onpointercancel=()=>drag=null
+c.onwheel=e=>{e.preventDefault();stopTour();cam.fov=clamp(cam.fov+Math.sign(e.deltaY)*3,25,102);dirty=true}
+resize();choose(5)
+window.inspectCampus=()=>({position:cam.position.toArray(),direction:cam.getWorldDirection(V()).toArray(),mode:spot,open,t:angle,angle:door.rotation.z,fov:cam.fov,time})
+let last=performance.now()
+function draw(now){
+ const dt=clamp((now-last)*.001,0,.095);last=now
+ if(!paused)time+=dt
+ const f=+(keys.KeyW||keys.ArrowUp||0)-(keys.KeyS||keys.ArrowDown||0),r=+(keys.KeyD||keys.ArrowRight||0)-(keys.KeyA||keys.ArrowLeft||0)
+ const p=cam.position
+ if(angle!==Number(open)){
+  angle=clamp(angle+(open?1:-1)*dt/.774,0,1)
+  door.rotation.z=-1.61*angle*angle*(3-2*angle);dirty=true
+ }
+ if((r||f)&&!fixed()){
+  stopTour();let d=dt*((keys.ShiftLeft||keys.ShiftRight)?5.5:2.92)/Math.hypot(r,f)
+  let x=clamp(p.x+d*(Math.sin(yaw)*f+Math.cos(yaw)*r),spot===2?-6:-15.93,spot===2?11:15.1)
+  let y=clamp(p.y+d*(Math.cos(yaw)*f-Math.sin(yaw)*r),spot===2?.52:-26.35,spot===2?8.49:25.12)
+  const blocks=spot===2?[-4.16,0,4.16,8.32].flatMap(a=>[[a,.1,.59],[a,8.96,.59]]):[[-5.34,-7.27,.56],[-4.16,-.5,1.19],[4.16,-.5,1.19],[-4.16,9,.72],[4.16,9,.72],[-1.82,3.4,.68],[10.3,-9,.69],[10.7,-20,.62],[8.83,14.6,.59],...[[10.6,-2],[10.7,-17],[-10.3,-21],[-7.6,13],[-10,19],[10.25,18],[-5.32,19.5]].map(([a,b])=>[a,b,1.55])]
+  if(spot!==2){
+   if(p.x< -12.62&&p.y<0)y=Math.min(y,-.55)
+   if(y<0&&y> -25.52&&(y< -2.02||y> -1.46)){
+    if(p.x<=-13.48)x=Math.min(x,-13.61)
+    else if(p.x>=-12.14)x=Math.max(x,-12.08)
+    else y=clamp(y,-2.02,-1.46)
+   }
+   if(x< -12.5&&y<0){
+    for(const desk of [-23.56,-14.56,-5.56])if(Math.abs(y-desk)<.73)x=Math.max(x,-15.52)
+   }
+   if(x< -6.35&&y> -1.53&&y<9.3&&!(x< -12.5&&y<0)){if(p.y<=-1.53)y=-1.53;else if(p.y>=9.3)y=9.3;else x=-6.35}
+   for(let s of [-1,1])for(let i=-6;i<=5;i++)if(s>0||i>=0)blocks.push([12.52*s,i*4.5,.565])
+   for(const j of [-25.2,-19.8,-14.4,-9,-3.6])blocks.push([-12.61,j,.54])
+   if(x>8.7&&x<12.3)for(const a of [-14,-22])if(Math.abs(y-a)<.47)y=a+.47*Math.sign(p.y-a)
+  }
+  for(const [a,b,radius] of blocks){let dist=Math.hypot(x-a,y-b);if(dist<radius){x=a+(x-a)*radius/dist;y=b+(y-b)*radius/dist}}
+  p.x=x;p.y=y;if(spot!==2)p.z=1.58+(Math.abs(x)>12.7?.1:0)+.021*Math.sin(now*.011)
+  moved=true;statusUI();dirty=true
+ }
+ if(spot===4){
+  tourCamera(time,p)
+  c.style.opacity=time>-.17&&time<.17?String(.15+.85*ease(Math.abs(time),0,.17)):''
+  if(time>=walkEnd)stopTour(0)
+ }
+ if(!paused||dirty){
+  walk(time);cam.lookAt(p.x+Math.sin(yaw)*Math.cos(pitch),p.y+Math.cos(yaw)*Math.cos(pitch),p.z+Math.sin(pitch));cam.updateProjectionMatrix()
+  for(const person of people)person.root.visible=Math.hypot(person.root.position.x-p.x,person.root.position.y-p.y,p.z-1.5)>.46
+  post.scale.value.set(cam.projectionMatrix.elements[0]/2,cam.projectionMatrix.elements[5]/2)
+  scene.overrideMaterial=depthMat;renderer.setRenderTarget(shadow);renderer.render(scene,sunCam)
+  scene.overrideMaterial=null;renderer.setRenderTarget(rt);renderer.render(scene,cam)
+  renderer.setRenderTarget(null);renderer.render(screen,ortho);dirty=false
+ }
+ requestAnimationFrame(draw)
+}
+draw(last);$('#load').remove()
+}
+main().catch(e=>{console.error(e);$('#load').textContent='请使用支持 WebGL 2 的新版 Edge 或 Chrome 打开'})
+</script></body></html>

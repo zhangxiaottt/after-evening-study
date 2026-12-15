@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>晚自习以后 · 影像素材库</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1280px;background:radial-gradient(ellipse at 15% 0%,#1a2a3c,transparent 64%),#090f19;color:#fff5df;font:15px/1.75 system-ui,sans-serif;min-height:100vh;padding:32px clamp(18px,5vw,80px)}
+a{color:inherit;text-decoration:none}a:hover{text-decoration:underline}header,nav,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header,footer{color:#c1ccd7;font-size:14px}h1{font:normal clamp(32px,5vw,60px) KaiTi,STKaiti,serif;letter-spacing:.12em;margin:12px 0 24px}
+p{color:#d9bd94;margin:56px 0 0;letter-spacing:.17em;font-size:13px}
+nav{justify-content:start;gap:4px}button,.upload{border:1px solid #fff2;background:#ffffff05;color:inherit;padding:8px 16px;border-radius:24px;font:inherit;cursor:pointer}
+button[aria-pressed=true],button:hover{background:#ffebc8;color:#36291c}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,395px),1fr));gap:30px 24px;margin:24px 0 60px}
+figure{margin:0;min-width:0}video,img{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;background:#030811;border-radius:10px}figure a{display:block;overflow:hidden}
+figcaption{margin-top:10px;overflow-wrap:anywhere}span{color:#aab9c8;font-size:12px;letter-spacing:2px;margin-right:10px}
+footer{border-top:1px solid #fff2;padding-top:24px}#note{letter-spacing:0;margin:16px 0}
+</style>
+<header><a href="../index.html">← 返回漫游</a><a href="https://github.com/zhangxiaottt/after-evening-study/tree/main/media">在 GitHub 查看 ↗</a></header>
+<p>晚自习以后　／　培优部 · 2024 届</p>
+<h1>影像素材库</h1>
+<div class="row"><nav aria-label="按类型筛选"><button aria-pressed="true">全部</button><button aria-pressed="false">照片</button><button aria-pressed="false">视频</button></nav>
+<div class="row"><a class="upload" href="https://github.com/zhangxiaottt/after-evening-study/upload/main/media/photos">上传照片 ↗</a><a class="upload" href="https://github.com/zhangxiaottt/after-evening-study/upload/main/media/videos">上传视频 ↗</a></div></div>
+<p id="note" role="status"></p>
+<main></main>
+<footer>素材公开可见。上传前请征得出镜者同意，移除定位和个人信息。<a href="https://github.com/zhangxiaottt/after-evening-study#素材上传">投稿说明 ↗</a></footer>
+<script>
+const gallery=document.querySelector('main'),tabs=[...document.querySelectorAll('button')]
+const examples={'videos/looking-back.mp4':'回望 · 17 秒漫游','photos/hallway.png':'檐廊回望','photos/courtyard.png':'灯下','photos/canteen.png':'食堂门前'}
+let files=Object.keys(examples),filter=0
+function render(){
+ gallery.querySelectorAll('video').forEach(v=>v.pause())
+ gallery.replaceChildren()
+ tabs.forEach((tab,i)=>tab.setAttribute('aria-pressed',i===filter))
+ for(const file of files){
+  const video=file.startsWith('videos/')
+  if(filter&&filter!==(video?2:1))continue
+  const url=file.split('/').map(encodeURIComponent).join('/')
+  const card=document.createElement('figure'),link=document.createElement('a'),caption=document.createElement('figcaption')
+  const title=examples[file]||file.split('/').pop().replace(/\.[^.]+$/,'')
+  const kind=document.createElement('span')
+  kind.textContent=video?'视频':examples[file]?'渲染':'照片'
+  caption.append(kind,title);link.href=url
+  if(video){
+   const player=document.createElement('video')
+   player.controls=true;player.playsInline=true;player.preload='none';player.src=url;player.setAttribute('aria-label',title)
+   if(examples[file])player.poster='photos/hallway.png'
+   link.append(caption);card.append(player,link)
+  }else{
+   const img=new Image();img.loading='lazy';img.alt=title;img.src=url
+   link.append(img,caption);card.append(link)
+  }
+  gallery.append(card)
+ }
+ if(!gallery.children.length)gallery.textContent='这里还没有素材。'
+}
+tabs.forEach((tab,i)=>tab.onclick=()=>{filter=i;render()})
+async function init(){
+ if(location.protocol!=='file:'){
+  try{
+   const response=await fetch('catalog.json',{cache:'no-cache'})
+   const paths=await response.json()
+   const list=paths.filter(p=>/^\/media\/(photos\/.+\.(jpe?g|png|webp|avif|gif)|videos\/.+\.(mp4|webm|mov|m4v))$/i.test(p)).map(p=>p.slice(7))
+   files=[...list.filter(p=>!examples[p]).sort().reverse(),...files.filter(p=>list.includes(p))]
+  }catch{document.querySelector('#note').textContent='暂时无法读取完整目录，先展示首批作品。'}
+ }
+ render()
+}
+init()
+</script></html>
