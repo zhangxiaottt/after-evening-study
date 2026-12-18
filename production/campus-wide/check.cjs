@@ -19,7 +19,7 @@ const {chromium}=require('playwright-core'),path=require('path'),url=require('ur
  await p.click('#entry');await snapshot('smallGate')
  await p.click('#places a')
  await p.waitForFunction(()=>window.inspectCampus!==undefined,null,{timeout:40000})
- await p.click('#campus');await p.waitForSelector('canvas',{timeout:40000})
+ await p.click('#campus');await p.waitForSelector('body > canvas',{timeout:40000})
  console.log('layout, presets and round trip OK',errors)
  assert.deepEqual(errors,[])
  }finally{await b.close()}

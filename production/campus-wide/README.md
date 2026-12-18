@@ -1,4 +1,4 @@
-# 全校模型 · 校对稿 02
+# 全校模型 · 步行漫游
 
 [打开三维总览](https://zhangxiaottt.github.io/after-evening-study/campus/) · [查看楼栋表](buildings.csv) · [下载 Blender 工程](../../blender/campus-wide.blend)
 
@@ -10,6 +10,14 @@
 - 依据 [2023 年校园报道](https://www.sohu.com/a/648187781_121642625) 的北门照片、航拍和球场照片调整了弧形门廊、花坛、广场、旗台、中轴楼和教学翼。入口石墙沿用留白设计。参考了[一期建筑介绍](https://www.gx211.cn/school/schoolcontent1914.shtml)和[南北校区说明](https://wy.zzuit.edu.cn/info/1020/5256.htm)。报道与卫星底图未随仓库发布。
 - 檐廊和连廊的尺度、书箱与餐厅屏幕延续夜景工程。S10 暂作餐厅展示，红字为纪念文案。培优部与 41 班在总图上的位置仍需确认。夜间漫游保持独立。
 - 42 个模型编号包含门楼和附楼。部分相连建筑拆分为独立对象。编号、名称和总数均为项目内部索引。立面、层数、场地划线、树种和设施分布含推定细节，未逐栋实测。
+
+## 步行与人流
+
+[直接进入步行模式](https://zhangxiaottt.github.io/after-evening-study/campus/#walk)。白天的同学使用夜间漫游的四款角色模型。101 名模拟行人按各自路线移动，沿途有结伴步行和跑步的同学。人流和路线均为场景演示。按「暂停人流」可以单独探索。
+
+- `paths.py` 从 `data.gz` 读取建筑和场地，生成每格 25 厘米的地面高度与障碍数据，从 `src/model.gz` 提取校服角色的各个关节网格。
+- `walk.js` 负责角色动作、碰撞、跟随相机、地图选点和路径搜索。使用楼栋表的坐标，东向为 X 正方向，南向为 Y 正方向。改变楼栋尺寸或道路后，请复查起点和人流路线。
+- 室外碰撞采用单层高度图，架空连廊下方可以通行。教学楼内部和上层楼梯尚未开放。模拟行人会尽量让开玩家，拥挤处仍可能发生穿插。
 
 ## 修改与构建
 
@@ -24,4 +32,4 @@ python production/campus-wide/build.py
 
 打包脚本从 `view.html`、`data.gz` 和项目内的 Three.js 生成 `campus/index.html`，可单独离线打开。跳转夜景需要保留仓库目录结构。网页使用预先生成的几何数据，直接编辑 Blender 文件不会同步至网页。
 
-安装 [制作目录的测试依赖](../README.md) 后运行 `node production/campus-wide/check.cjs` 检查模型视角、手机布局和返回夜景的链接。
+安装 [制作目录的测试依赖](../README.md) 后运行 `node production/campus-wide/check.cjs` 检查模型视角、手机布局和返回夜景的链接，再用 `node production/campus-wide/walk-check.cjs` 验证步行交互。
