@@ -32,6 +32,7 @@ nav button{font-size:12px;padding:11px 1.7vw}
 @media(max-width:510px){nav{width:88vw;max-width:338px}nav button{flex:1 0 24%}nav button:nth-child(n+5){flex-basis:32%}.pad{bottom:155px}}
 @media(max-height:480px){header{top:10px}footer{bottom:6px}#hint{margin-bottom:6px}.pad{bottom:90px}aside{top:10px}#act{top:9px}#act:not([hidden])~aside{top:56px}}
 .clean header,.clean footer,.clean #act,.clean .pad,.clean:after,.clean aside{display:none!important}
+@media(max-width:440px){aside button,aside a{padding:0 1vw;font-size:11px;min-width:26px}aside{gap:1px}}
 </style><body>
 <header><h1>晚自习以后</h1><small id="where"></small></header>
 <button id="act" hidden></button>
@@ -42,7 +43,7 @@ nav button{font-size:12px;padding:11px 1.7vw}
 </nav></footer>
 <div class="pad"><button>↑</button><button>←</button><button>↓</button><button>→</button></div>
 <aside aria-label="夜景和影像">
-<button data-spot="0">灯下</button><button data-spot="3">食堂</button><button data-spot="4">▷ 重走一遍</button><a id="album" href="./media/index.html">素材库</a>
+<button data-spot="0">灯下</button><button data-spot="3">食堂</button><button data-spot="4">▷ 重走一遍</button><a id="campus" href="./campus/index.html">全校</a><a id="album" href="./media/index.html">素材库</a>
 <button id="pause" title="暂停 / 继续 · 空格" aria-label="暂停或继续"><svg viewBox="0 0 24 24"><path d="M8 5V19 M16 5V19" stroke-width="3"/></svg></button>
 <button id="sun" title="切换亮度" aria-label="切换亮度"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button>
 <button id="eye" title="隐藏 / 显示界面 · H" aria-label="切换界面"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button></aside>

@@ -6,3 +6,4 @@
 *.mp4 binary
 index.html linguist-generated=true
 src/three.min.js linguist-vendored=true
+campus/index.html linguist-generated=true

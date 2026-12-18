@@ -1,6 +1,6 @@
 # 晚自习以后
 
-**培优部 · 2024 届**　｜　[走进校园](https://zhangxiaottt.github.io/after-evening-study/)　·　[影像素材库](https://zhangxiaottt.github.io/after-evening-study/media/)　·　[下载 Blender 工程](https://github.com/zhangxiaottt/after-evening-study/raw/refs/heads/main/blender/campus.blend)　·　[制作档案](https://github.com/zhangxiaottt/after-evening-study/releases/tag/production-2024)
+**培优部 · 2024 届**　｜　[全校总览](https://zhangxiaottt.github.io/after-evening-study/campus/)　·　[夜间漫游](https://zhangxiaottt.github.io/after-evening-study/)　·　[影像素材库](https://zhangxiaottt.github.io/after-evening-study/media/)　·　[下载 Blender 工程](https://github.com/zhangxiaottt/after-evening-study/raw/refs/heads/main/blender/campus.blend)　·　[制作档案](https://github.com/zhangxiaottt/after-evening-study/releases/tag/production-2024)
 
 晚自习结束了。从 41 班门口回头，还能看见 42 班和 43 班的牌子。矮墙边的书箱排到檐廊尽头，背着书包的人已经走到路灯下。再往前，食堂上方亮着一行红字。
 
@@ -9,6 +9,18 @@
 [![从檐廊回望教室](media/photos/hallway.png)](https://zhangxiaottt.github.io/after-evening-study/)
 
 这段夜景取材于一次真实的放学录像和朋友制作的《放学以后》。我们参考原作还原了班牌、教室、书箱和走廊的交互，用 Blender 搭建夜景，再用 Three.js 让这条路可以自由走动。录像里看不清的地方，根据记忆补全。
+
+## 白天再走一遍
+
+[![北门与教学楼](campus/entrance.png)](https://zhangxiaottt.github.io/after-evening-study/campus/#entry)
+
+[北门](https://zhangxiaottt.github.io/after-evening-study/campus/#entry) · [檐廊](https://zhangxiaottt.github.io/after-evening-study/campus/#hall) · [操场](https://zhangxiaottt.github.io/after-evening-study/campus/#pitch) · [食堂](https://zhangxiaottt.github.io/after-evening-study/campus/#dining)
+
+从 [全校三维总览](https://zhangxiaottt.github.io/after-evening-study/campus/) 选择「总平面」和「编号」，点选建筑即可查看暂定楼名和楼层。拖动旋转，右键平移，滚轮缩放。手机可以双指缩放。欢迎用编号告诉我们哪一栋还需要调整。
+
+[鸟瞰图](campus/aerial.png) · [总平面图](campus/plan.png) · [全校 Blender 工程](blender/campus-wide.blend) · [楼栋表与参考资料](production/campus-wide/README.md)
+
+全校模型参考校园报道、俯视影像和原有夜景，42 个编号用于编辑。部分楼栋功能和层数待确认，食堂暂放在 S10。41 班的晚自习场景仍可从夜间漫游进入。
 
 ## 怎么走
 

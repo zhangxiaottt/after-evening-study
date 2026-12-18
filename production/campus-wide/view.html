@@ -1,0 +1,163 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>晚自习以后 · 校园框架</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#e7e9e6;font:14px "Microsoft YaHei",sans-serif;color:#263937;overflow:hidden}
+canvas{display:block;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+header,nav,aside,#help,#ids{position:fixed;z-index:1}header{left:3%;top:4%;pointer-events:none}small{font-size:12px;letter-spacing:.2em;color:#536d64}
+h1{font:600 32px KaiTi,serif;letter-spacing:.12em;margin:0 0 7px}
+nav,aside{display:flex;gap:4px;align-items:center;background:#fffff6ea;backdrop-filter:blur(14px);border-radius:28px;padding:5px;box-shadow:0 2px 24px #37433817}
+nav{top:4%;right:3%}aside{bottom:5%;left:50%;transform:translateX(-50%)}
+button,select{cursor:pointer;color:inherit;padding:10px 16px;border:0;border-radius:30px;background:none;font:inherit;white-space:nowrap}
+button:hover,select:hover{background:#dce4d9}button.on{background:#234a43;color:white}
+select{max-width:220px}#info{font-size:13px;padding:0 16px 0 5px;white-space:nowrap;color:#766145}
+#help{bottom:1%;text-align:center;width:100%;font-size:12px;pointer-events:none}
+#ids{inset:0;pointer-events:none}#ids b{position:absolute;background:#173d39ed;font:11px monospace;color:white;transform:translate(-50%,-50%);padding:3px;border-radius:4px}
+@media(max-width:800px){h1{font-size:24px}header{top:14px;left:14px}nav{top:80px;left:50%;right:auto;transform:translateX(-50%)}button,select{font-size:12px;padding:9px 10px}aside{width:max-content;max-width:98vw;flex-wrap:wrap;justify-content:center;border-radius:18px}#info{font-size:12px;padding:3px 8px}#help{font-size:10px}#ids b{font-size:9px}}
+#places{position:fixed;bottom:5%;left:3%;display:flex;align-items:center;z-index:2;background:#fffff6e8;border-radius:24px;padding:4px}
+#places a{padding:7px 11px;font:inherit;text-decoration:none;color:#234a43}
+body.close{background:linear-gradient(#91b5d2,#f7f4e8 57%,#d0d1c6)}
+body.close header,body.close #help{color:#112f38;text-shadow:0 1px 5px #fff}
+body.close #info{font-size:12px}
+@media(min-width:801px){aside{left:auto;right:3%;transform:none}#help{bottom:1.25%}}
+@media(max-width:980px){#places{bottom:auto;left:50%;transform:translateX(-50%);top:128px;white-space:nowrap;font-size:12px}aside{bottom:5%;width:max-content}}
+@media(min-width:801px) and (max-width:980px){#places{top:12%;left:auto;right:3%;transform:none}}
+@media(max-width:380px){button,select{padding:8px 7px}#places{top:112px}nav{top:66px}#info{font-size:10px}}
+@media(max-height:510px){#places{top:12px;left:auto;right:12px;transform:none}nav{top:58px;left:auto;right:12px;transform:none}#help{display:none}}
+</style>
+<body>
+<header><h1>晚自习以后</h1><small>全校框架　/　校对稿 02</small></header>
+<div id="ids" hidden></div>
+<nav><button id="entry">北门</button><button id="all" class="on">鸟瞰</button><button id="plan">总平面</button><button id="north">北区</button><button id="south">南区</button><button id="tag">编号</button></nav><div id="places"><button id="hall">檐廊</button><button id="dining">食堂</button><button id="pitch">操场</button><a href="../index.html">夜间漫游 ↗</a></div>
+<aside><select id="list" aria-label="选取楼栋"><option value="">选择楼栋</option></select><span id="info">正在载入…</span><button id="focus">近看</button></aside>
+<div id="help">拖动旋转　·　右键或双指平移　·　滚轮或双指缩放　·　点选楼栋</div>
+<script>/*LICENSE*/
+ /*LIB*/</script>
+<script>
+const $=s=>document.querySelector(s),T=THREE,vec=(...a)=>new T.Vector3(...a)
+async function main(){
+ const bytes=Uint8Array.from(atob('DATA_HERE'),c=>c.charCodeAt(0))
+ let data=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).json()
+ const scene=new T.Scene(),ortho=new T.OrthographicCamera(-1,1,1,-1,.1,3000),r=new T.WebGLRenderer({antialias:true,alpha:true}),cv=r.domElement
+ const lens=new T.PerspectiveCamera(43,1,.15,1200)
+ let cam=ortho
+ const locations={entry:[-1,281,16,-1,188,6.4,40],hall:[70,-112,2.1,30,-106,3.4,52],dining:[80,-71,3.25,99,-71,5.4,51],pitch:[-147,68,2,-138,180,5,57]}
+ const eye=vec()
+ document.body.append(cv)
+ r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.shadowMap.autoUpdate=false;r.shadowMap.needsUpdate=true
+ scene.add(new T.HemisphereLight(0xfffdfa,0xe6dece,1.94))
+ const sun=new T.DirectionalLight(0xfff4de,2.05)
+ sun.position.set(-240,360,500);sun.castShadow=true
+ Object.assign(sun.shadow.camera,{left:-350,right:350,top:350,bottom:-350,near:10,far:1400})
+ sun.shadow.camera.updateProjectionMatrix()
+ sun.shadow.mapSize.set(2048,2048);sun.shadow.normalBias=.18;sun.shadow.bias=-.00015;scene.add(sun)
+ const buildings=[],list=$('#list'),labels=$('#ids')
+ for(const [name,group,origin,palette,v,f,idx,meta] of data){
+  const size=f.reduce((total,face)=>total+9*(face.length-2),0),pos=new Float32Array(size),col=new Float32Array(size),pal=palette.map(c=>new T.Color('#'+c))
+  let ptr=0;for(let i=0;i<f.length;i++){
+   const face=f[i],color=pal[idx[i]]
+   for(let j=2;j<face.length;j++)for(const k of [face[0],face[j-1],face[j]]){
+    pos.set(v[k],ptr);color.toArray(col,ptr);ptr+=3
+   }
+  }
+  const g=new T.BufferGeometry()
+  g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('color',new T.BufferAttribute(col,3));g.computeVertexNormals();g.computeBoundingBox()
+  const obj=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,roughness:.95,side:T.DoubleSide}))
+  obj.castShadow=group.slice(0,2)!=='05';obj.receiveShadow=true
+  obj.name=name;scene.add(obj)
+  if(meta){
+   obj.pt=vec(origin[0],origin[1],g.boundingBox.max.z);obj.meta=meta
+   const label=document.createElement('b');label.textContent=meta.编号;labels.append(label);obj.label=label
+   buildings.push(obj);list.add(new Option(name,meta.编号))
+  }
+ }
+ data=null
+ let yaw=.42,tilt=.76,span=600,center=vec(),mode='all',picked=null
+ const draw=()=>{
+  if(cam===lens){
+   lens.position.copy(eye)
+   center.copy(eye).add(vec(-Math.sin(yaw)*Math.cos(tilt),Math.cos(yaw)*Math.cos(tilt),-Math.sin(tilt)))
+   lens.aspect=innerWidth/innerHeight
+  }else{
+  const w=span*innerWidth/innerHeight
+  Object.assign(cam,{left:-w/2,right:w/2,top:span/2,bottom:-span/2})
+  cam.position.copy(center).addScaledVector(vec(Math.sin(yaw)*Math.cos(tilt),-Math.cos(yaw)*Math.cos(tilt),Math.sin(tilt)),980)
+  }
+  cam.up.set(0,0,1);cam.lookAt(center);cam.updateProjectionMatrix();r.render(scene,cam)
+  if(!labels.hidden)for(let ob of buildings){
+   const p=ob.pt.clone().project(cam)
+   ob.label.hidden=p.z>1||p.z< -1;ob.label.style.left=(1+p.x)*50+'%';ob.label.style.top=(1-p.y)*50+'%'
+  }
+ }
+ function pick(o){
+  if(picked)picked.material.emissive.set(0)
+  picked=o||null
+  if(o)o.material.emissive.set(0xbf6923)
+  list.value=o?o.meta.编号:''
+  $('#info').textContent=o?'约 '+o.meta.轮廓宽度+' × '+o.meta.轮廓进深+' m　暂按 '+o.meta.暂定层数+' 层':'楼名及层数待校对'
+  $('#focus').hidden=!o;draw()
+ }
+ function view(key){
+  mode=key
+  cam=locations[key]?lens:ortho
+  document.body.classList.toggle('close',cam===lens)
+  for(let b of document.querySelectorAll('nav button:not(#tag),#places button'))b.classList.toggle('on',b.id===key)
+  if(cam===lens){
+   labels.hidden=true;$('#tag').classList.remove('on')
+   const [x,y,z,X,Y,Z,f]=locations[key]
+   eye.set(x,y,z);yaw=Math.atan2(x-X,Y-y);tilt=Math.atan2(z-Z,Math.hypot(X-x,Y-y))
+   lens.fov=Math.min(93,Math.max(f,360/Math.PI*Math.atan(.51*innerHeight/innerWidth)))
+   draw();return
+  }
+    const aspect=innerWidth/innerHeight,half=['north','south'].includes(key),plan=key==='plan'
+  tilt=plan?Math.PI/2-.0001:half?.9:.79;yaw=plan?0:half?.14:.42
+  center.set(0,half?key==='north'?116:-117:0,6)
+  span=Math.max(half?345:plan?630:604,(half?487:plan?490:660)/aspect)
+  if(innerWidth<650)span*=1.08
+  for(let b of document.querySelectorAll('nav button:not(#tag)'))b.classList.toggle('on',b.id===key)
+  draw()
+ }
+ for(let k of ['all','north','south','plan','entry','hall','dining','pitch'])$('#'+k).onclick=()=>{pick(null);view(k)}
+ $('#tag').onclick=()=>{labels.hidden=!labels.hidden;$('#tag').classList.toggle('on',!labels.hidden);draw()}
+ list.onchange=()=>pick(buildings.find(o=>o.meta.编号===list.value))
+ $('#focus').onclick=()=>{if(picked){view('all');center.copy(picked.pt);center.z*=.45;tilt=.53;span=Math.max(104,134*innerHeight/innerWidth);draw()}}
+ const fingers=new Map()
+ let press=null
+ cv.oncontextmenu=e=>e.preventDefault()
+ cv.onpointerdown=e=>{
+  cv.setPointerCapture(e.pointerId);fingers.set(e.pointerId,[e.clientX,e.clientY])
+  press=fingers.size===1&&e.button===0?[e.clientX,e.clientY]:null
+ }
+ const zoom=f=>{if(cam===lens)lens.fov=T.MathUtils.clamp(lens.fov*f,25,105);else span=Math.max(36,Math.min(2000,span*f))}
+ cv.onpointermove=e=>{
+  const old=fingers.get(e.pointerId);if(!old)return
+  let dx=e.clientX-old[0],dy=e.clientY-old[1]
+  fingers.set(e.pointerId,[e.clientX,e.clientY])
+  if(fingers.size>1||e.buttons===2||e.shiftKey){
+   if(fingers.size>1){
+    const [x,y]=[...fingers].find(([k])=>k!==e.pointerId)[1]
+    zoom(Math.hypot(x-old[0],y-old[1])/Math.max(1,Math.hypot(x-e.clientX,y-e.clientY)));dx/=2;dy/=2
+   }
+   if(cam===lens){eye.x-=.035*dx*Math.cos(yaw);eye.y-=.035*dx*Math.sin(yaw);eye.z=T.MathUtils.clamp(eye.z+dy*.025,1.4,45);draw();return}
+   let d=span/innerHeight
+   center.x-=d*(dx*Math.cos(yaw)+dy*Math.sin(yaw))
+   center.y+=d*(-dx*Math.sin(yaw)+dy*Math.cos(yaw))
+  }else{yaw-=dx*.006;tilt=T.MathUtils.clamp(tilt+dy*.006,cam===lens?-1.48:.12,1.5706)}
+  draw()
+ }
+ cv.onpointerup=e=>{
+  fingers.delete(e.pointerId)
+  if(press&&Math.hypot(e.clientX-press[0],e.clientY-press[1])<5){
+   const ray=new T.Raycaster()
+   ray.setFromCamera(new T.Vector2(2*e.clientX/innerWidth-1,1-2*e.clientY/innerHeight),cam)
+   pick(ray.intersectObjects(buildings,false)[0]?.object)
+  }
+  press=null
+ }
+ cv.onpointercancel=e=>{fingers.delete(e.pointerId);press=null}
+ cv.onwheel=e=>{e.preventDefault();zoom(Math.exp(e.deltaY*.001));draw()}
+ function resize(){r.setPixelRatio(Math.min(devicePixelRatio,2));r.setSize(innerWidth,innerHeight);view(mode)}
+ addEventListener('resize',resize);resize();pick(null);if(locations[location.hash.slice(1)])view(location.hash.slice(1))
+}
+main().catch(e=>{$('#info').textContent='请用支持 WebGL 2 的浏览器打开';console.error(e)})
+</script></body></html>
