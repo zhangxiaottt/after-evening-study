@@ -33,3 +33,9 @@ python production/campus-wide/build.py
 打包脚本从 `view.html`、`data.gz` 和项目内的 Three.js 生成 `campus/index.html`，可单独离线打开。跳转夜景需要保留仓库目录结构。网页使用预先生成的几何数据，直接编辑 Blender 文件不会同步至网页。
 
 安装 [制作目录的测试依赖](../README.md) 后运行 `node production/campus-wide/check.cjs` 检查模型视角、手机布局和返回夜景的链接，再用 `node production/campus-wide/walk-check.cjs` 验证步行交互。
+
+## 游戏
+
+同一条 Python 打包命令还会生成独立的 `game/index.html`。步行和游戏共享 `walk.js` 的人物、相机、碰撞网格和寻路。仅游戏页注入 `game.html`、`game.css` 和 `game.js`，后者负责故事、骑行、计时、天空与灯光、拍照以及本地存档。修改任务点时使用以米为单位的东距、南距，并重新检查路线能否走通。
+
+运行 `node production/campus-wide/game-check.cjs` 检查游戏。测试首先直接打开生成页面，验证骑行、对话、续玩、拍照与手机布局。随后在浏览器内存中加速模拟导航并控制自行车过弯，检查所有收集点、结局、单圈纪录与重新开局。测试辅助函数不会打包进发布页。设置环境变量 `SHOTS` 为截图目录可导出各阶段画面。

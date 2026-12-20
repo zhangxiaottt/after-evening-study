@@ -16,3 +16,21 @@ for marker, data in [
     assert s.count(marker) == 1, marker
     s = s.replace(marker, data, 1)
 (root / 'campus/index.html').write_bytes(s.encode('utf8'))
+
+# Keep the original walk and the game as separate, offline-capable pages.
+game = root / 'game'
+game.mkdir(exist_ok=True)
+for marker, filename in [
+    ('/*GAME_EXTENSION*/', 'game.js'),
+    ('</style>', 'game.css'),
+    ('<body>', 'game.html'),
+]:
+    fragment = (p / filename).read_text('utf-8-sig')
+    if marker == '</style>':
+        fragment += marker
+    if marker == '<body>':
+        fragment = '<body class="game title">' + fragment
+    assert s.count(marker) == 1, marker
+    s = s.replace(marker, fragment)
+s = s.replace('晚自习以后 · 校园框架', '晚自习以后 · 散场之前')
+(game / 'index.html').write_bytes(s.encode('utf8'))

@@ -1,5 +1,6 @@
 // Coordinates used for walking match the building table: east, south, metres.
-async function campusWalk(T,scene,cv,updateCamera,openView,render) {
+async function campusWalk(T,scene,cv,updateCamera,openView,render,engine) {
+ let game=null
  const encoded='WALK_DATA'
  const payload=await new Response(new Blob([Uint8Array.from(atob(encoded),c=>c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'))).json()
  const grid=Uint8Array.from(atob(payload.grid),c=>c.charCodeAt(0))
@@ -193,6 +194,7 @@ async function campusWalk(T,scene,cv,updateCamera,openView,render) {
   $('#notice').textContent=str;statusUntil=performance.now()+2500
  }
  function mapOpen(open){
+  if(open&&game?.locked)return
   $('#mapPanel').hidden=!open
   keys.clear();release();speed=0
  }
@@ -210,12 +212,14 @@ async function campusWalk(T,scene,cv,updateCamera,openView,render) {
     ctx.strokeStyle='#bf6418';ctx.lineWidth=2.7;ctx.stroke()
     ctx.fillStyle='#bf6418';ctx.beginPath();ctx.arc(...steps.at(-1),5,0,TAU);ctx.fill()
    }
+   game?.map(ctx,m,x,y)
    ctx.translate(x,y);ctx.rotate(-yaw)
    ctx.beginPath();ctx.moveTo(0,-8);ctx.lineTo(5.9,6);ctx.lineTo(0,3.8);ctx.lineTo(-5.9,6);ctx.closePath()
    ctx.fillStyle='#145349';ctx.strokeStyle='white';ctx.lineWidth=1.3;ctx.fill();ctx.stroke();ctx.restore()
   }
  }
  function go(dest){
+  if(game?.race)return
   const path=route(here,dest)
   if(path.length<2){message('这里走不到，请选择附近的空地');return}
   steps=path.slice(1)
@@ -225,9 +229,10 @@ async function campusWalk(T,scene,cv,updateCamera,openView,render) {
  }
  function cancel(){steps=[];ring.visible=false;statusUntil=0;$('#notice').textContent=''}
  function tap(x,y,camera){
-  if(!active)return
+  if(!active||game?.locked||game?.race)return
   const ray=new T.Raycaster()
   ray.setFromCamera(new T.Vector2(x/innerWidth*2-1,1-y/innerHeight*2),camera)
+  if(game?.talk(ray))return
   const v=ray.ray.direction,o=ray.ray.origin
   if(v.z>-.025){message('点脚下的路面，或打开地图选地点');return}
   const d=(ground(...here)-o.z)/v.z
@@ -271,6 +276,8 @@ async function campusWalk(T,scene,cv,updateCamera,openView,render) {
   const fast=running||key('ShiftLeft','ShiftRight')
   const f=key('KeyW','ArrowUp')-key('KeyS','ArrowDown')-pad.y
   const r=key('KeyD','ArrowRight')-key('KeyA','ArrowLeft')+pad.x
+  if(game?.riding&&steps.length&&hypot(f,r)>.07)cancel()
+  if(game?.riding&&!steps.length){game.ride(dt,f,r,fast);return}
   const mag=hypot(f,r),auto=steps.length>0&&mag<.07
   let dx=0,dy=0,limit=1
   if(auto){
@@ -281,7 +288,7 @@ async function campusWalk(T,scene,cv,updateCamera,openView,render) {
    cancel();dx=(r*cos(yaw)-f*sin(yaw))/Math.max(1,mag)
    dy=(-f*cos(yaw)-r*sin(yaw))/Math.max(1,mag)
   }
-  const old=here.slice(),amount=Math.min(limit,dt*(fast?4.55:1.85))
+  const old=here.slice(),amount=Math.min(limit,dt*(game?.riding?8:fast?4.55:1.85))
   const travel=Math.ceil(amount/.085)
   for(let i=0;i<travel;i++){
    const x=here[0]+dx*amount/travel,y=here[1]+dy*amount/travel
@@ -299,10 +306,11 @@ async function campusWalk(T,scene,cv,updateCamera,openView,render) {
  }
  function update(dt){
   if(!active)return
-  if($('#mapPanel').hidden)move(dt)
+  if($('#mapPanel').hidden&&!game?.locked)move(dt)
+  game?.frame(dt)
   const [x,y]=here,z=ground(x,y)
   let d=0
-  if(!first)for(let t=.12;t<=zoom;t+=.12){
+  if(!first)for(let t=.12;t<=zoom+(game?.riding?1:0);t+=.12){
    if(!clear(x+t*sin(yaw),y+t*cos(yaw)))break
    d=t
   }
@@ -310,12 +318,13 @@ async function campusWalk(T,scene,cv,updateCamera,openView,render) {
   // Grid +Y points south. Camera +Y points north, so invert its offset.
   const height=first||d<1.04?1.61:1.55+d*(.205+tilt*.52)
   updateCamera(x-196+d*sin(yaw),250-y-d*cos(yaw),z+height,yaw,first?tilt-.085:tilt+.13)
+  game?.camera()
   drawMap()
   const location=y<60?'北门广场':x<105?(y<240?'田径场':'西南区'):x>286?(y>288&&y<354?'食堂门前':'生活区'):y<239?(y>180?'篮球场':'北区教学楼'):y<273?'校园中路':'南区教学楼'
   if($('#where').textContent!==location)$('#where').textContent=location
   const note=$('#notice')
   if(performance.now()>=statusUntil){
-   const desc=steps.length?'自动行走 · 点击停止':''
+   const desc=steps.length?(game?.riding?'自动骑行 · 点击停止':'自动行走 · 点击停止'):''
    if(note.textContent!==desc)note.textContent=desc
   }
  }
@@ -349,12 +358,14 @@ async function campusWalk(T,scene,cv,updateCamera,openView,render) {
   const dt=Math.min(.12,(time-last)*.001)
   if(document.hidden||dt<(active||['entry','hall','pitch','dining'].includes(mode)?1/60:1/12)-.001)return
   last=time
+  if(game?.frozen)return
   if(!paused)now+=dt
   if(!paused)updatePeople(dt)
   if(active)update(dt)
   if(active||(!paused&&mode!=='plan'))render()
  }
  function steer(dx,dy){
+  if(game?.locked)return
   yaw-=dx*.005;tilt=clamp(tilt+dy*.004,-.33,.8)
  }
  function toggleMap(){mapOpen($('#mapPanel').hidden)}
@@ -377,6 +388,7 @@ async function campusWalk(T,scene,cv,updateCamera,openView,render) {
   if(e.ctrlKey||e.altKey||e.metaKey||e.target.tagName==='SELECT')return
   if(!active&&!e.repeat&&arrows.includes(e.code))$('#walk').click()
   if(!active)return
+  if(game?.key(e))return
   if(arrows.includes(e.code))e.preventDefault()
   if(e.repeat)return
   if(e.code==='Escape'){
@@ -400,11 +412,12 @@ async function campusWalk(T,scene,cv,updateCamera,openView,render) {
  stick.onpointerdown=e=>{if(pad.id!==null)return;pad.id=e.pointerId;stick.setPointerCapture(e.pointerId);stickMove(e)}
  stick.onpointermove=stickMove
  stick.onpointerup=stick.onpointercancel=stick.onlostpointercapture=e=>{if(e.pointerId===pad.id)release()}
+ /*GAME_EXTENSION*/
  requestAnimationFrame(tick)
  return {
   start,stop,tap,steer,get active(){return active},
-  setMode(k){mode=k;updatePeople(0)},
+  setMode(k){if(active)return;mode=k;updatePeople(0)},
   zoom(f){zoom=clamp(zoom*f,2.2,7.8)},
-  state(){return {active,first,x:here[0],y:here[1],speed,remaining:steps.length,students:crowd.length,paused,now,yaw,visible:player.root.visible,clear:clear(...here)}}
+  state(){return {game:game?.state(),active,first,x:here[0],y:here[1],speed,remaining:steps.length,students:crowd.length,paused,now,yaw,visible:player.root.visible,clear:clear(...here)}}
  }
 }

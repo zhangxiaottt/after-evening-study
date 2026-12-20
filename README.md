@@ -1,6 +1,6 @@
 # 晚自习以后
 
-**培优部 · 2024 届**　｜　[步行漫游](https://zhangxiaottt.github.io/after-evening-study/campus/#walk)　·　[全校总览](https://zhangxiaottt.github.io/after-evening-study/campus/)　·　[夜间漫游](https://zhangxiaottt.github.io/after-evening-study/)　·　[影像素材库](https://zhangxiaottt.github.io/after-evening-study/media/)　·　[下载 Blender 工程](https://github.com/zhangxiaottt/after-evening-study/raw/refs/heads/main/blender/campus.blend)　·　[制作档案](https://github.com/zhangxiaottt/after-evening-study/releases/tag/production-2024)
+**培优部 · 2024 届**　｜　[进入游戏](https://zhangxiaottt.github.io/after-evening-study/game/)　·　[步行漫游](https://zhangxiaottt.github.io/after-evening-study/campus/#walk)　·　[全校总览](https://zhangxiaottt.github.io/after-evening-study/campus/)　·　[夜间漫游](https://zhangxiaottt.github.io/after-evening-study/)　·　[影像素材库](https://zhangxiaottt.github.io/after-evening-study/media/)　·　[下载 Blender 工程](https://github.com/zhangxiaottt/after-evening-study/raw/refs/heads/main/blender/campus.blend)　·　[制作档案](https://github.com/zhangxiaottt/after-evening-study/releases/tag/production-2024)
 
 晚自习结束了。从 41 班门口回头，还能看见 42 班和 43 班的牌子。矮墙边的书箱排到檐廊尽头，背着书包的人已经走到路灯下。再往前，食堂上方亮着一行红字。
 
@@ -9,6 +9,26 @@
 [![从檐廊回望教室](media/photos/hallway.png)](https://zhangxiaottt.github.io/after-evening-study/)
 
 这段夜景取材于一次真实的放学录像和朋友制作的《放学以后》。我们参考原作还原了班牌、教室、书箱和走廊的交互，用 Blender 搭建夜景，再用 Three.js 让这条路可以自由走动。录像里看不清的地方，根据记忆补全。
+
+## 散场之前 · 校园开放世界单人游戏
+
+[![晚霞里的北门，点击开始游戏](game/cover.jpg)](https://zhangxiaottt.github.io/after-evening-study/game/)
+
+[从南区檐廊出发](https://zhangxiaottt.github.io/after-evening-study/game/)。毕业册里少了三张留言页，班长约你在食堂的红字底下碰头。找回留言，去北门回望校园，给毕业册拍一张封底。故事和对白是为游戏创作的，校舍沿用现有的校园模型，部分楼位和尺寸仍待校对。
+
+可以随时离开主线，骑车去操场挑战 12 道标记，找齐 8 张明信片，或点附近的同学聊两句。从傍晚到夜里，教室的灯会陆续亮起来。完成主线后，仍可自由探索。
+
+| 操作 | 电脑 | 手机 |
+| --- | --- | --- |
+| 行走、环顾 | WASD 或方向键移动，Shift 加速，拖动画面环顾，V 切换视角 | 左下摇杆、拖动画面、右下视角按钮 |
+| 接任务、拾取 | 靠近后按 E，点附近的同学可交谈 | 点黄色互动按钮或附近的同学 |
+| 骑行 | B 上下车，W 加速，S 刹车或倒车，A/D 转向 | 点骑车或下车，前后推摇杆控制车速，左右转向 |
+| 寻路 | 点任务卡或路面，按 M 打开地图选点，空格停下 | 点任务卡、路面或小地图，推动摇杆接手 |
+| 拍照、收藏、暂停 | P 随手拍，J 查看明信片，Esc 暂停 | 在暂停菜单里拍照，点右上角的明信片或暂停按钮 |
+
+**存档**　浏览器在本机保存故事进度、位置、明信片和单圈纪录。没有云同步，清除站点数据会丢失存档。挑战途中退出后需重新开始该圈。照片可以另存为 JPG。离线游玩可下载 [game/index.html](https://github.com/zhangxiaottt/after-evening-study/raw/refs/heads/main/game/index.html)，离线与线上存档相互独立。
+
+**旧版**　[游戏开发前的完整项目](https://github.com/zhangxiaottt/after-evening-study/tree/campus-walk-v1) 已单独保留，原有的步行和夜间漫游仍可直接打开。
 
 ## 白天再走一遍
 
@@ -68,6 +88,7 @@ python build.py
 ```
 
 - **网页**　修改 [src/scene.html](src/scene.html)，再用 Python 3 运行 `build.py` 重新生成 `index.html`。构建只用标准库。提交时一起提交模板与生成文件。
+- **游戏与全校漫游**　运行 `python production/campus-wide/build.py` 同时生成 `game/index.html` 和 `campus/index.html`。详见 [校园制作说明](production/campus-wide/README.md)。
 - **场景**　[blender/campus.blend](blender/campus.blend) 已打包贴图，制作版本为 Blender 5.3.1。网页读取 [src/model.gz](src/model.gz) 和 [src/assets](src/assets)。在 Blender 中手动修改工程后，网页不会自动同步。
 - **制作过程**　[production](production/) 保存了建模、教室几何数据、材质、镜头、编码和测试脚本。详见 [制作说明](production/README.md)。
 - **部署**　Fork 后在 Settings → Pages 选择从 `main` 分支根目录发布。保留 Jekyll 构建，让 [media/catalog.json](media/catalog.json) 自动收集素材路径。独立维护时请将 README 和素材页里的仓库地址改成自己的。
